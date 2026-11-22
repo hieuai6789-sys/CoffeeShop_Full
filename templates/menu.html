@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_card.html" import card %}
+{% block title %}Thực đơn – CoffeeShop{% endblock %}
+{% block content %}
+<section class="container section">
+  <h1 class="page-title">Thực đơn</h1>
+  <div class="toolbar">
+    <div class="chips" id="chips">
+      <a class="chip{% if cat == 0 %} on{% endif %}" href="{{ url_for('menu', q=q or None, sort=sort if sort != 'default' else None) }}">Tất cả</a>
+      {% for c in categories %}
+      <a class="chip{% if cat == c.id %} on{% endif %}" href="{{ url_for('menu', cat=c.id, q=q or None, sort=sort if sort != 'default' else None) }}">{{ c.name }}</a>
+      {% endfor %}
+    </div>
+    <form class="filters" method="get" action="{{ url_for('menu') }}">
+      {% if cat %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}
+      <label class="search"><i class="fa-solid fa-magnifying-glass"></i>
+        <input id="q" type="search" name="q" value="{{ q }}" placeholder="Tìm món, ví dụ: phin, đào…"></label>
+      <select id="sort" name="sort" aria-label="Sắp xếp" onchange="this.form.submit()">
+        <option value="default"{% if sort == 'default' %} selected{% endif %}>Mặc định</option>
+        <option value="price-asc"{% if sort == 'price-asc' %} selected{% endif %}>Giá tăng dần</option>
+        <option value="price-desc"{% if sort == 'price-desc' %} selected{% endif %}>Giá giảm dần</option>
+        <option value="name"{% if sort == 'name' %} selected{% endif %}>Tên A–Z</option>
+      </select>
+    </form>
+  </div>
+  <p class="muted" id="count">{{ products | length }} món</p>
+  <div id="list" class="grid">
+    {% for p in products %}{{ card(p) }}
+    {% else %}<p class="muted">Không tìm thấy món phù hợp.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

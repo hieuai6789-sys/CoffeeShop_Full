@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Không tìm thấy trang – CoffeeShop{% endblock %}
+{% block content %}
+<section class="container section">
+  <h1 class="page-title">404 – Không tìm thấy trang</h1>
+  <p class="error">Rất tiếc, món hoặc trang bạn tìm không tồn tại.
+    <a href="{{ url_for('menu') }}">Quay lại thực đơn</a> hoặc
+    <a href="{{ url_for('index') }}">về trang chủ</a>.</p>
+</section>
+{% endblock %}

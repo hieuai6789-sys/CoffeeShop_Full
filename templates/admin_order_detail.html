@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Đơn hàng #{{ order.id }} (Quản trị) – CoffeeShop{% endblock %}
+{% block content %}
+<section class="container section">
+  {% include "_admin_nav.html" %}
+  <a href="{{ url_for('admin_orders') }}" class="link"><i class="fa-solid fa-arrow-left"></i> Danh sách đơn hàng</a>
+  <h1 class="page-title">Đơn hàng #{{ order.id }}</h1>
+  <p><strong>Thời gian:</strong> {{ order.created_at }}<br>
+     <strong>Người nhận:</strong> {{ order.customer_name }} · {{ order.phone }}<br>
+     <strong>Địa chỉ:</strong> {{ order.address }}
+     {% if order.note %}<br><strong>Ghi chú:</strong> {{ order.note }}{% endif %}</p>
+
+  <form method="post" action="{{ url_for('admin_order_status', order_id=order.id) }}" class="status-form admin-bar">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ request.path }}">
+    <label for="order-status"><strong>Trạng thái:</strong></label>
+    <select id="order-status" name="status" class="status-select">
+      {% for s in statuses %}
+      <option value="{{ s }}"{% if order.status == s %} selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-sm">Cập nhật trạng thái</button>
+  </form>
+
+  <div class="table-wrap"><table class="cart-table">
+    <thead><tr><th>Món</th><th>Đơn giá lúc đặt</th><th>SL</th><th class="right">Thành tiền</th></tr></thead>
+    <tbody>
+    {% for i in items %}
+    <tr>
+      <td class="item">{% if i.image %}<img src="{{ url_for('static', filename=i.image) }}" alt="">{% endif %}{{ i.name }}</td>
+      <td>{{ i.unit_price | vnd }}</td>
+      <td>{{ i.quantity }}</td>
+      <td class="right">{{ (i.unit_price * i.quantity) | vnd }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <div class="cart-total"><span>Tổng cộng</span><strong>{{ order.total | vnd }}</strong></div>
+</section>
+{% endblock %}

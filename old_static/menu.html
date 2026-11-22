@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thực đơn – CoffeeShop</title>
+  <meta name="description" content="CoffeeShop – cà phê, trà, đá xay và bánh ngọt. Website mẫu cho bài thực hành Vibe Coding.">
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo"><i class="fa-solid fa-mug-hot"></i> CoffeeShop</a>
+    <button class="nav-toggle" aria-label="Mở menu"><i class="fa-solid fa-bars"></i></button>
+    <nav class="nav">
+      <a href="index.html">Trang chủ</a>
+      <a href="menu.html" class="active">Thực đơn</a>
+      <a href="index.html#lien-he">Liên hệ</a>
+      <a href="cart.html" class="cart-link"><i class="fa-solid fa-cart-shopping"></i> Giỏ hàng
+        <span class="badge" data-cart-count>0</span></a>
+    </nav>
+  </div>
+</header>
+<main>
+
+<section class="container section">
+  <h1 class="page-title">Thực đơn</h1>
+  <div class="toolbar">
+    <div class="chips" id="chips"></div>
+    <div class="filters">
+      <label class="search"><i class="fa-solid fa-magnifying-glass"></i>
+        <input id="q" type="search" placeholder="Tìm món, ví dụ: phin, đào…"></label>
+      <select id="sort" aria-label="Sắp xếp">
+        <option value="default">Mặc định</option>
+        <option value="price-asc">Giá tăng dần</option>
+        <option value="price-desc">Giá giảm dần</option>
+        <option value="name">Tên A–Z</option>
+      </select>
+    </div>
+  </div>
+  <p class="muted" id="count"></p>
+  <div id="list" class="grid"></div>
+</section>
+</main>
+<footer class="site-footer" id="lien-he">
+  <div class="container footer-grid">
+    <div>
+      <a href="index.html" class="logo"><i class="fa-solid fa-mug-hot"></i> CoffeeShop</a>
+      <p>Website mẫu phục vụ học tập – khóa Generative AI: Nền tảng và ứng dụng.</p>
+    </div>
+    <div>
+      <h4>Liên hệ (giả lập)</h4>
+      <p><i class="fa-solid fa-location-dot"></i> 123 Đường Số 1, phường Bến Thành, TP.HCM</p>
+      <p><i class="fa-solid fa-phone"></i> 09xx xxx xxx</p>
+      <p><i class="fa-solid fa-envelope"></i> hello@coffeeshop.example</p>
+    </div>
+    <div>
+      <h4>Giờ mở cửa</h4>
+      <p><i class="fa-regular fa-clock"></i> 7:00 – 22:00, tất cả các ngày</p>
+    </div>
+  </div>
+</footer>
+<script src="js/data.js"></script>
+<script src="js/cart.js"></script>
+<script>
+
+// Bỏ dấu tiếng Việt để tìm "phin" ra "PHIN ĐEN ĐÁ", "da" ra "ĐÁ"
+const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
+let state = {cat: Number(new URLSearchParams(location.search).get("cat")) || 0, q: "", sort: "default"};
+loadShop().then(({products, categories}) => {
+  const cat = Object.fromEntries(categories.map(c => [c.id, c.name]));
+  const chips = document.getElementById("chips");
+  function renderChips() {
+    chips.innerHTML = [{id: 0, name: "Tất cả"}, ...categories].map(c =>
+      `<button class="chip${state.cat === c.id ? " on" : ""}" data-cat="${c.id}">${esc(c.name)}</button>`).join("");
+  }
+  function render() {
+    let list = products.filter(p => (!state.cat || p.category_id === state.cat) && norm(p.name).includes(norm(state.q)));
+    if (state.sort === "price-asc") list.sort((a, b) => a.price - b.price);
+    if (state.sort === "price-desc") list.sort((a, b) => b.price - a.price);
+    if (state.sort === "name") list.sort((a, b) => a.name.localeCompare(b.name, "vi"));
+    document.getElementById("count").textContent = `${list.length} món`;
+    document.getElementById("list").innerHTML = list.length
+      ? list.map(p => productCard(p, cat[p.category_id])).join("")
+      : `<p class="muted">Không tìm thấy món phù hợp.</p>`;
+  }
+  chips.addEventListener("click", e => {
+    const b = e.target.closest("[data-cat]"); if (!b) return;
+    state.cat = Number(b.dataset.cat); renderChips(); render();
+  });
+  document.getElementById("q").addEventListener("input", e => { state.q = e.target.value; render(); });
+  document.getElementById("sort").addEventListener("change", e => { state.sort = e.target.value; render(); });
+  renderChips(); render();
+}).catch(err => showError(document.getElementById("list"), err));
+
+</script>
+</body>
+</html>

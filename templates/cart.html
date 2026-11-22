@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Giỏ hàng – CoffeeShop{% endblock %}
+{% block content %}
+<section class="container section">
+  <h1 class="page-title">Giỏ hàng</h1>
+  {% if not items %}
+  <div class="empty"><i class="fa-solid fa-cart-shopping"></i><p>Giỏ hàng đang trống.</p>
+    <a href="{{ url_for('menu') }}" class="btn">Xem thực đơn</a></div>
+  {% else %}
+  <div class="table-wrap"><table class="cart-table">
+    <thead><tr><th>Món</th><th>Đơn giá</th><th>Số lượng</th><th class="right">Thành tiền</th><th></th></tr></thead>
+    <tbody>
+    {% for i in items %}
+    <tr>
+      <td class="item"><img src="{{ url_for('static', filename=i.image) }}" alt=""><a href="{{ url_for('product', product_id=i.id) }}">{{ i.name }}</a></td>
+      <td>{{ i.price | vnd }}</td>
+      <td>
+        <form method="post" action="{{ url_for('cart_update', product_id=i.id) }}" class="qty small">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" name="qty" value="{{ i.qty - 1 }}" aria-label="Giảm">−</button>
+          <span>{{ i.qty }}</span>
+          <button type="submit" name="qty" value="{{ i.qty + 1 }}" aria-label="Tăng">+</button>
+        </form>
+      </td>
+      <td class="right">{{ i.line | vnd }}</td>
+      <td>
+        <form method="post" action="{{ url_for('cart_remove', product_id=i.id) }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="icon-btn" type="submit" aria-label="Xóa"><i class="fa-solid fa-trash-can"></i></button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody></table></div>
+  <div class="cart-total"><span>Tổng cộng</span><strong>{{ total | vnd }}</strong></div>
+  <a href="{{ url_for('checkout') }}" class="btn"><i class="fa-solid fa-bag-shopping"></i> Đặt hàng</a>
+  {% endif %}
+</section>
+{% endblock %}

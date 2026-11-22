@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Quản lý sản phẩm – CoffeeShop{% endblock %}
+{% block content %}
+<section class="container section">
+  {% include "_admin_nav.html" %}
+  <div class="section-head">
+    <h1 class="page-title">Quản lý sản phẩm</h1>
+    <a href="{{ url_for('admin_product_new') }}" class="btn"><i class="fa-solid fa-plus"></i> Thêm sản phẩm</a>
+  </div>
+
+  <form class="admin-bar" method="get" action="{{ url_for('admin_products') }}">
+    <label class="search"><i class="fa-solid fa-magnifying-glass"></i>
+      <input type="search" name="q" value="{{ q }}" placeholder="Tìm theo tên món…"></label>
+    <button type="submit" class="btn btn-sm">Tìm</button>
+    {% if q %}<a href="{{ url_for('admin_products') }}" class="link">Xóa lọc</a>{% endif %}
+    <span class="muted">{{ products | length }} sản phẩm</span>
+  </form>
+
+  {% if not products %}
+  <p class="muted">Không tìm thấy sản phẩm nào.</p>
+  {% else %}
+  <div class="table-wrap"><table class="cart-table">
+    <thead>
+      <tr><th>Món</th><th>Danh mục</th><th class="right">Giá</th><th>Trạng thái</th><th class="right">Thao tác</th></tr>
+    </thead>
+    <tbody>
+    {% for p in products %}
+    <tr{% if not p.is_active %} class="row-hidden"{% endif %}>
+      <td class="item">
+        {% if p.image %}<img src="{{ url_for('static', filename=p.image) }}" alt="">{% endif %}
+        <span>#{{ p.id }} · {{ p.name }}</span>
+      </td>
+      <td>{{ p.cat_name }}</td>
+      <td class="right">{{ p.price | vnd }}</td>
+      <td>
+        {% if p.is_active %}<span class="badge-state on">Đang bán</span>
+        {% else %}<span class="badge-state off">Đang ẩn</span>{% endif %}
+      </td>
+      <td class="right nowrap">
+        <a href="{{ url_for('admin_product_edit', product_id=p.id) }}" class="btn btn-sm btn-ghost">Sửa</a>
+        <form method="post" action="{{ url_for('admin_product_toggle', product_id=p.id) }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+          <button type="submit" class="btn btn-sm">
+            {% if p.is_active %}Ẩn{% else %}Hiện lại{% endif %}
+          </button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+</section>
+{% endblock %}

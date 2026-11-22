@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Quản trị – CoffeeShop{% endblock %}
+{% block content %}
+<section class="container section">
+  {% include "_admin_nav.html" %}
+  <h1 class="page-title">Tổng quan bán hàng</h1>
+
+  <div class="stat-grid">
+    <div class="stat"><span>Doanh thu</span><strong>{{ stats.revenue | vnd }}</strong><small>Không tính đơn đã hủy</small></div>
+    <div class="stat"><span>Đơn hợp lệ</span><strong>{{ stats.n_orders }}</strong><small>{{ stats.n_pending }} đơn chờ xác nhận</small></div>
+    <div class="stat"><span>Khách hàng</span><strong>{{ n_customers }}</strong><small>Tài khoản khách</small></div>
+    <div class="stat"><span>Sản phẩm đang bán</span><strong>{{ n_products }}</strong><small>Đang hiển thị trên thực đơn</small></div>
+  </div>
+
+  <div class="admin-cols">
+    <div>
+      <h2 class="section-title">Top 5 món bán chạy</h2>
+      {% if top %}
+      <div class="table-wrap"><table class="cart-table">
+        <thead><tr><th>Món</th><th class="right">Số lượng</th><th class="right">Doanh thu</th></tr></thead>
+        <tbody>
+        {% for t in top %}
+        <tr><td><a href="{{ url_for('product', product_id=t.id) }}">{{ t.name }}</a></td>
+          <td class="right">{{ t.qty }}</td><td class="right">{{ t.revenue | vnd }}</td></tr>
+        {% endfor %}
+        </tbody></table></div>
+      {% else %}<p class="muted">Chưa có dữ liệu bán hàng.</p>{% endif %}
+    </div>
+    <div>
+      <h2 class="section-title">Doanh thu theo danh mục</h2>
+      {% for b in bars %}
+      <div class="bar-row">
+        <span class="bar-label">{{ b.name }}</span>
+        <div class="bar-track"><div class="bar-fill" style="width: {{ b.pct }}%"></div></div>
+        <span class="bar-value">{{ b.revenue | vnd }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <h2 class="section-title">5 đơn hàng mới nhất</h2>
+  {% if latest %}
+  <div class="table-wrap"><table class="cart-table">
+    <thead><tr><th>Mã đơn</th><th>Khách</th><th>Thời gian</th><th>Trạng thái</th><th class="right">Tổng tiền</th></tr></thead>
+    <tbody>
+    {% for o in latest %}
+    <tr><td><a class="link" href="{{ url_for('admin_order_detail', order_id=o.id) }}">#{{ o.id }}</a></td><td>{{ o.customer_name }}</td><td>{{ o.created_at }}</td>
+      <td><span class="status">{{ o.status }}</span></td><td class="right">{{ o.total | vnd }}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% else %}<p class="muted">Chưa có đơn hàng nào.</p>{% endif %}
+</section>
+{% endblock %}

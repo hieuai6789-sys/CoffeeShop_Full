@@ -1,0 +1,11 @@
+<nav class="admin-nav" aria-label="Điều hướng quản trị">
+  <a href="{{ url_for('admin') }}" class="chip{% if admin_tab == 'overview' %} on{% endif %}">
+    <i class="fa-solid fa-chart-simple"></i> Tổng quan
+  </a>
+  <a href="{{ url_for('admin_products') }}" class="chip{% if admin_tab == 'products' %} on{% endif %}">
+    <i class="fa-solid fa-mug-hot"></i> Sản phẩm
+  </a>
+  <a href="{{ url_for('admin_orders') }}" class="chip{% if admin_tab == 'orders' %} on{% endif %}">
+    <i class="fa-solid fa-receipt"></i> Đơn hàng
+  </a>
+</nav>

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_form.html" import field %}
+{% block title %}{{ heading }} – CoffeeShop{% endblock %}
+{% block content %}
+<section class="container section">
+  {% include "_admin_nav.html" %}
+  <a href="{{ url_for('admin_products') }}" class="link"><i class="fa-solid fa-arrow-left"></i> Danh sách sản phẩm</a>
+  <form class="auth-box admin-form" method="post" novalidate>
+    <h1 class="page-title">{{ heading }}</h1>
+    {{ form.hidden_tag() }}
+    {{ field(form.name) }}
+    <div class="form-row">
+      {{ form.category_id.label }}
+      {{ form.category_id(class_='input' ~ (' invalid' if form.category_id.errors else '')) }}
+      {% for e in form.category_id.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+    </div>
+    {{ field(form.price) }}
+    <div class="form-row">
+      {{ form.image.label }}
+      {{ form.image(list='product-images', placeholder='images/products/...', class_='input' ~ (' invalid' if form.image.errors else '')) }}
+      <datalist id="product-images">
+        {% for img in images %}<option value="{{ img }}">{% endfor %}
+      </datalist>
+      {% for e in form.image.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+    </div>
+    <div class="form-row">
+      {{ form.description.label }}
+      {{ form.description(rows=4, class_='input' ~ (' invalid' if form.description.errors else '')) }}
+      {% for e in form.description.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+    </div>
+    <label class="form-check">
+      {{ form.is_active() }} <span>{{ form.is_active.label.text }}</span>
+    </label>
+    <div class="hero-actions">
+      <button class="btn" type="submit"><i class="fa-solid fa-floppy-disk"></i> Lưu sản phẩm</button>
+      <a class="btn btn-ghost" href="{{ url_for('admin_products') }}">Hủy</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

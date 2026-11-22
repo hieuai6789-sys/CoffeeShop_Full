@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Giỏ hàng – CoffeeShop</title>
+  <meta name="description" content="CoffeeShop – cà phê, trà, đá xay và bánh ngọt. Website mẫu cho bài thực hành Vibe Coding.">
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo"><i class="fa-solid fa-mug-hot"></i> CoffeeShop</a>
+    <button class="nav-toggle" aria-label="Mở menu"><i class="fa-solid fa-bars"></i></button>
+    <nav class="nav">
+      <a href="index.html">Trang chủ</a>
+      <a href="menu.html">Thực đơn</a>
+      <a href="index.html#lien-he">Liên hệ</a>
+      <a href="cart.html" class="cart-link active"><i class="fa-solid fa-cart-shopping"></i> Giỏ hàng
+        <span class="badge" data-cart-count>0</span></a>
+    </nav>
+  </div>
+</header>
+<main>
+
+<section class="container section">
+  <h1 class="page-title">Giỏ hàng</h1>
+  <div id="cart"><p class="muted">Đang tải…</p></div>
+</section>
+</main>
+<footer class="site-footer" id="lien-he">
+  <div class="container footer-grid">
+    <div>
+      <a href="index.html" class="logo"><i class="fa-solid fa-mug-hot"></i> CoffeeShop</a>
+      <p>Website mẫu phục vụ học tập – khóa Generative AI: Nền tảng và ứng dụng.</p>
+    </div>
+    <div>
+      <h4>Liên hệ (giả lập)</h4>
+      <p><i class="fa-solid fa-location-dot"></i> 123 Đường Số 1, phường Bến Thành, TP.HCM</p>
+      <p><i class="fa-solid fa-phone"></i> 09xx xxx xxx</p>
+      <p><i class="fa-solid fa-envelope"></i> hello@coffeeshop.example</p>
+    </div>
+    <div>
+      <h4>Giờ mở cửa</h4>
+      <p><i class="fa-regular fa-clock"></i> 7:00 – 22:00, tất cả các ngày</p>
+    </div>
+  </div>
+</footer>
+<script src="js/data.js"></script>
+<script src="js/cart.js"></script>
+<script>
+
+loadShop().then(({products}) => {
+  const byId = Object.fromEntries(products.map(p => [p.id, p]));
+  const box = document.getElementById("cart");
+  function render() {
+    const items = Object.entries(getCart()).filter(([id]) => byId[id]);
+    if (!items.length) {
+      box.innerHTML = `<div class="empty"><i class="fa-solid fa-cart-shopping"></i><p>Giỏ hàng đang trống.</p>
+        <a href="menu.html" class="btn">Xem thực đơn</a></div>`;
+      return;
+    }
+    let total = 0;
+    const rows = items.map(([id, qty]) => {
+      const p = byId[id]; const line = p.price * qty; total += line;
+      return `<tr>
+        <td class="item"><img src="${esc(p.image)}" alt=""><a href="product.html?id=${p.id}">${esc(p.name)}</a></td>
+        <td>${formatVND(p.price)}</td>
+        <td><div class="qty small"><button data-dec="${id}">−</button><span>${qty}</span><button data-inc="${id}">+</button></div></td>
+        <td class="right">${formatVND(line)}</td>
+        <td><button class="icon-btn" data-del="${id}" aria-label="Xóa"><i class="fa-solid fa-trash-can"></i></button></td>
+      </tr>`;
+    }).join("");
+    box.innerHTML = `<div class="table-wrap"><table class="cart-table">
+      <thead><tr><th>Món</th><th>Đơn giá</th><th>Số lượng</th><th class="right">Thành tiền</th><th></th></tr></thead>
+      <tbody>${rows}</tbody></table></div>
+      <div class="cart-total"><span>Tổng cộng</span><strong>${formatVND(total)}</strong></div>
+      <p class="muted"><i class="fa-solid fa-circle-info"></i> Đây là website tĩnh: giỏ hàng chỉ lưu trên trình duyệt này.
+        Đặt hàng, đăng nhập sẽ làm ở buổi Vibe Coding (2).</p>
+      <button class="btn" disabled><i class="fa-solid fa-lock"></i> Đặt hàng (buổi 2)</button>`;
+  }
+  box.addEventListener("click", e => {
+    const t = e.target.closest("button"); if (!t) return;
+    const cart = getCart();
+    if (t.dataset.inc) setQty(t.dataset.inc, cart[t.dataset.inc] + 1);
+    if (t.dataset.dec) setQty(t.dataset.dec, cart[t.dataset.dec] - 1);
+    if (t.dataset.del) setQty(t.dataset.del, 0);
+    render();
+  });
+  render();
+}).catch(err => showError(document.getElementById("cart"), err));
+
+</script>
+</body>
+</html>

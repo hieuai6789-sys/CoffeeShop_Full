@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_form.html" import field %}
+{% block title %}Đăng nhập – CoffeeShop{% endblock %}
+{% block content %}
+<section class="container section">
+  <form class="auth-box" method="post" novalidate>
+    <h1 class="page-title">Đăng nhập</h1>
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+    {{ form.hidden_tag() }}
+    {{ field(form.email, 'email') }}
+    {{ field(form.password, 'current-password') }}
+    <button class="btn" type="submit"><i class="fa-solid fa-right-to-bracket"></i> Đăng nhập</button>
+    <p class="muted">Chưa có tài khoản? <a class="link" href="{{ url_for('register') }}">Đăng ký</a></p>
+  </form>
+</section>
+{% endblock %}

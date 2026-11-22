@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chi tiết món – CoffeeShop</title>
+  <meta name="description" content="CoffeeShop – cà phê, trà, đá xay và bánh ngọt. Website mẫu cho bài thực hành Vibe Coding.">
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo"><i class="fa-solid fa-mug-hot"></i> CoffeeShop</a>
+    <button class="nav-toggle" aria-label="Mở menu"><i class="fa-solid fa-bars"></i></button>
+    <nav class="nav">
+      <a href="index.html">Trang chủ</a>
+      <a href="menu.html" class="active">Thực đơn</a>
+      <a href="index.html#lien-he">Liên hệ</a>
+      <a href="cart.html" class="cart-link"><i class="fa-solid fa-cart-shopping"></i> Giỏ hàng
+        <span class="badge" data-cart-count>0</span></a>
+    </nav>
+  </div>
+</header>
+<main>
+
+<section class="container section" id="detail"><p class="muted">Đang tải…</p></section>
+<section class="container section">
+  <h2 class="section-title">Cùng danh mục</h2>
+  <div id="related" class="grid"></div>
+</section>
+</main>
+<footer class="site-footer" id="lien-he">
+  <div class="container footer-grid">
+    <div>
+      <a href="index.html" class="logo"><i class="fa-solid fa-mug-hot"></i> CoffeeShop</a>
+      <p>Website mẫu phục vụ học tập – khóa Generative AI: Nền tảng và ứng dụng.</p>
+    </div>
+    <div>
+      <h4>Liên hệ (giả lập)</h4>
+      <p><i class="fa-solid fa-location-dot"></i> 123 Đường Số 1, phường Bến Thành, TP.HCM</p>
+      <p><i class="fa-solid fa-phone"></i> 09xx xxx xxx</p>
+      <p><i class="fa-solid fa-envelope"></i> hello@coffeeshop.example</p>
+    </div>
+    <div>
+      <h4>Giờ mở cửa</h4>
+      <p><i class="fa-regular fa-clock"></i> 7:00 – 22:00, tất cả các ngày</p>
+    </div>
+  </div>
+</footer>
+<script src="js/data.js"></script>
+<script src="js/cart.js"></script>
+<script>
+
+const id = Number(new URLSearchParams(location.search).get("id"));
+loadShop().then(({products, categories}) => {
+  const p = products.find(x => x.id === id);
+  const box = document.getElementById("detail");
+  if (!p) { box.innerHTML = `<p class="error">Không tìm thấy món này. <a href="menu.html">Quay lại thực đơn</a></p>`; return; }
+  const cat = Object.fromEntries(categories.map(c => [c.id, c.name]));
+  document.title = p.name + " – CoffeeShop";
+  box.innerHTML = `
+    <a href="menu.html?cat=${p.category_id}" class="link"><i class="fa-solid fa-arrow-left"></i> ${esc(cat[p.category_id])}</a>
+    <div class="detail">
+      <img src="${esc(p.image)}" alt="${esc(p.name)}">
+      <div>
+        <h1>${esc(p.name)}</h1>
+        <p class="price big">${formatVND(p.price)}</p>
+        <p class="desc">${esc(plainText(p.description))}</p>
+        <div class="qty-row">
+          <div class="qty"><button id="minus" aria-label="Giảm">−</button><input id="qty" value="1" inputmode="numeric"><button id="plus" aria-label="Tăng">+</button></div>
+          <button class="btn" id="add"><i class="fa-solid fa-cart-plus"></i> Thêm vào giỏ</button>
+        </div>
+      </div>
+    </div>`;
+  const q = document.getElementById("qty");
+  const val = () => Math.max(1, Math.min(99, parseInt(q.value) || 1));
+  document.getElementById("minus").onclick = () => q.value = Math.max(1, val() - 1);
+  document.getElementById("plus").onclick = () => q.value = Math.min(99, val() + 1);
+  document.getElementById("add").onclick = () => addToCart(p.id, val());
+  const rel = products.filter(x => x.category_id === p.category_id && x.id !== p.id).slice(0, 4);
+  document.getElementById("related").innerHTML = rel.map(x => productCard(x, cat[x.category_id])).join("");
+}).catch(err => showError(document.getElementById("detail"), err));
+
+</script>
+</body>
+</html>

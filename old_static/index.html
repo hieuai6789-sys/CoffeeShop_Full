@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trang chủ – CoffeeShop</title>
+  <meta name="description" content="CoffeeShop – cà phê, trà, đá xay và bánh ngọt. Website mẫu cho bài thực hành Vibe Coding.">
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo"><i class="fa-solid fa-mug-hot"></i> CoffeeShop</a>
+    <button class="nav-toggle" aria-label="Mở menu"><i class="fa-solid fa-bars"></i></button>
+    <nav class="nav">
+      <a href="index.html" class="active">Trang chủ</a>
+      <a href="menu.html">Thực đơn</a>
+      <a href="index.html#lien-he">Liên hệ</a>
+      <a href="cart.html" class="cart-link"><i class="fa-solid fa-cart-shopping"></i> Giỏ hàng
+        <span class="badge" data-cart-count>0</span></a>
+    </nav>
+  </div>
+</header>
+<main>
+
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-text">
+      <p class="eyebrow">Cà phê pha phin, trà và bánh ngọt</p>
+      <h1>Bắt đầu ngày mới<br>với một ly cà phê ngon</h1>
+      <p>Hơn 40 món đồ uống và bánh ngọt, giao nhanh trong khu vực trung tâm TP.HCM.</p>
+      <div class="hero-actions">
+        <a href="menu.html" class="btn"><i class="fa-solid fa-mug-saucer"></i> Xem thực đơn</a>
+        <a href="#noi-bat" class="btn btn-ghost">Món nổi bật</a>
+      </div>
+    </div>
+    <img class="hero-img" src="images/products/HLC_New_logo_5.1_Products__PHIN_SUADA.jpg" alt="Phin sữa đá">
+  </div>
+</section>
+
+<section class="container section">
+  <h2 class="section-title">Danh mục</h2>
+  <div id="categories" class="cat-grid"><p class="muted">Đang tải…</p></div>
+</section>
+
+<section class="container section" id="noi-bat">
+  <div class="section-head">
+    <h2 class="section-title">Món mới trên thực đơn</h2>
+    <a href="menu.html" class="link">Xem tất cả <i class="fa-solid fa-arrow-right"></i></a>
+  </div>
+  <div id="featured" class="grid"></div>
+</section>
+
+<section class="container section features">
+  <div><i class="fa-solid fa-seedling"></i><h3>Nguyên liệu Việt</h3><p>Hạt cà phê và trà từ các vùng trồng trong nước.</p></div>
+  <div><i class="fa-solid fa-truck-fast"></i><h3>Giao nhanh</h3><p>Đặt trước, nhận tại quầy hoặc giao tận nơi.</p></div>
+  <div><i class="fa-solid fa-heart"></i><h3>Pha mới mỗi ly</h3><p>Pha khi có đơn, không pha sẵn.</p></div>
+</section>
+</main>
+<footer class="site-footer" id="lien-he">
+  <div class="container footer-grid">
+    <div>
+      <a href="index.html" class="logo"><i class="fa-solid fa-mug-hot"></i> CoffeeShop</a>
+      <p>Website mẫu phục vụ học tập – khóa Generative AI: Nền tảng và ứng dụng.</p>
+    </div>
+    <div>
+      <h4>Liên hệ (giả lập)</h4>
+      <p><i class="fa-solid fa-location-dot"></i> 123 Đường Số 1, phường Bến Thành, TP.HCM</p>
+      <p><i class="fa-solid fa-phone"></i> 09xx xxx xxx</p>
+      <p><i class="fa-solid fa-envelope"></i> hello@coffeeshop.example</p>
+    </div>
+    <div>
+      <h4>Giờ mở cửa</h4>
+      <p><i class="fa-regular fa-clock"></i> 7:00 – 22:00, tất cả các ngày</p>
+    </div>
+  </div>
+</footer>
+<script src="js/data.js"></script>
+<script src="js/cart.js"></script>
+<script>
+
+const icons = {1: "fa-mug-hot", 2: "fa-ice-cream", 3: "fa-leaf", 4: "fa-cake-candles"};
+loadShop().then(({products, categories}) => {
+  document.getElementById("categories").innerHTML = categories.map(c => {
+    const n = products.filter(p => p.category_id === c.id).length;
+    return `<a class="cat" href="menu.html?cat=${c.id}">
+      <i class="fa-solid ${icons[c.id] || "fa-utensils"}"></i>
+      <strong>${esc(c.name)}</strong><span>${n} món</span></a>`;
+  }).join("");
+  // published_date của mọi sản phẩm đều là 02/12/2024 -> dùng id lớn nhất làm "món mới"
+  const cat = Object.fromEntries(categories.map(c => [c.id, c.name]));
+  const latest = [...products].sort((a, b) => b.id - a.id).slice(0, 8);
+  document.getElementById("featured").innerHTML = latest.map(p => productCard(p, cat[p.category_id])).join("");
+}).catch(err => showError(document.getElementById("categories"), err));
+
+</script>
+</body>
+</html>

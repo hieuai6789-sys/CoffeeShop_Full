@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "_card.html" import card %}
+{% block title %}Trang chủ – CoffeeShop{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-text">
+      <p class="eyebrow">Cà phê pha phin, trà và bánh ngọt</p>
+      <h1>Bắt đầu ngày mới<br>với một ly cà phê ngon</h1>
+      <p>Hơn 40 món đồ uống và bánh ngọt, giao nhanh trong khu vực trung tâm TP.HCM.</p>
+      <div class="hero-actions">
+        <a href="{{ url_for('menu') }}" class="btn"><i class="fa-solid fa-mug-saucer"></i> Xem thực đơn</a>
+        <a href="#noi-bat" class="btn btn-ghost">Món nổi bật</a>
+      </div>
+    </div>
+    <img class="hero-img" src="{{ url_for('static', filename='images/products/HLC_New_logo_5.1_Products__PHIN_SUADA.jpg') }}" alt="Phin sữa đá">
+  </div>
+</section>
+
+<section class="container section">
+  <h2 class="section-title">Danh mục</h2>
+  <div id="categories" class="cat-grid">
+    {% for c in categories %}
+    <a class="cat" href="{{ url_for('menu', cat=c.id) }}">
+      <i class="fa-solid {{ icons.get(c.id, 'fa-utensils') }}"></i>
+      <strong>{{ c.name }}</strong><span>{{ c.n }} món</span></a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="container section" id="noi-bat">
+  <div class="section-head">
+    <h2 class="section-title">Món mới trên thực đơn</h2>
+    <a href="{{ url_for('menu') }}" class="link">Xem tất cả <i class="fa-solid fa-arrow-right"></i></a>
+  </div>
+  <div id="featured" class="grid">
+    {% for p in featured %}{{ card(p) }}{% endfor %}
+  </div>
+</section>
+
+<section class="container section features">
+  <div><i class="fa-solid fa-seedling"></i><h3>Nguyên liệu Việt</h3><p>Hạt cà phê và trà từ các vùng trồng trong nước.</p></div>
+  <div><i class="fa-solid fa-truck-fast"></i><h3>Giao nhanh</h3><p>Đặt trước, nhận tại quầy hoặc giao tận nơi.</p></div>
+  <div><i class="fa-solid fa-heart"></i><h3>Pha mới mỗi ly</h3><p>Pha khi có đơn, không pha sẵn.</p></div>
+</section>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_card.html" import card %}
+{% block title %}{{ p.name }} – CoffeeShop{% endblock %}
+{% block content %}
+<section class="container section" id="detail">
+  <a href="{{ url_for('menu', cat=p.category_id) }}" class="link"><i class="fa-solid fa-arrow-left"></i> {{ p.cat_name }}</a>
+  <div class="detail">
+    <img src="{{ url_for('static', filename=p.image) }}" alt="{{ p.name }}">
+    <div>
+      <h1>{{ p.name }}</h1>
+      <p class="price big">{{ p.price | vnd }}</p>
+      <p class="desc">{{ p.description | plain }}</p>
+      <form method="post" action="{{ url_for('cart_add', product_id=p.id) }}" class="qty-row">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <div class="qty"><button type="button" id="minus" aria-label="Giảm">−</button><input id="qty" name="qty" value="1" inputmode="numeric"><button type="button" id="plus" aria-label="Tăng">+</button></div>
+        <button class="btn" type="submit"><i class="fa-solid fa-cart-plus"></i> Thêm vào giỏ</button>
+      </form>
+    </div>
+  </div>
+</section>
+<section class="container section">
+  <h2 class="section-title">Cùng danh mục</h2>
+  <div id="related" class="grid">
+    {% for x in related %}{{ card(x) }}{% endfor %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+const q = document.getElementById("qty");
+const val = () => Math.max(1, Math.min(99, parseInt(q.value) || 1));
+document.getElementById("minus").onclick = () => q.value = Math.max(1, val() - 1);
+document.getElementById("plus").onclick = () => q.value = Math.min(99, val() + 1);
+</script>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Đơn hàng #{{ order.id }} – CoffeeShop{% endblock %}
+{% block content %}
+<section class="container section">
+  <a href="{{ url_for('orders') }}" class="link"><i class="fa-solid fa-arrow-left"></i> Đơn hàng của tôi</a>
+  <h1 class="page-title">Đơn hàng #{{ order.id }}</h1>
+  <p><span class="status">{{ order.status }}</span> · {{ order.created_at }}</p>
+  <p><strong>Người nhận:</strong> {{ order.customer_name }} · {{ order.phone }}<br>
+     <strong>Địa chỉ:</strong> {{ order.address }}
+     {% if order.note %}<br><strong>Ghi chú:</strong> {{ order.note }}{% endif %}</p>
+  <div class="table-wrap"><table class="cart-table">
+    <thead><tr><th>Món</th><th>Đơn giá lúc đặt</th><th>SL</th><th class="right">Thành tiền</th></tr></thead>
+    <tbody>
+    {% for i in items %}
+    <tr><td class="item"><img src="{{ url_for('static', filename=i.image) }}" alt="">{{ i.name }}</td>
+      <td>{{ i.unit_price | vnd }}</td><td>{{ i.quantity }}</td>
+      <td class="right">{{ (i.unit_price * i.quantity) | vnd }}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+  <div class="cart-total"><span>Tổng cộng</span><strong>{{ order.total | vnd }}</strong></div>
+</section>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Quản lý đơn hàng – CoffeeShop{% endblock %}
+{% block content %}
+<section class="container section">
+  {% include "_admin_nav.html" %}
+  <h1 class="page-title">Quản lý đơn hàng</h1>
+
+  <div class="chips admin-bar">
+    <a class="chip{% if not status %} on{% endif %}" href="{{ url_for('admin_orders') }}">
+      Tất cả ({{ total_count }})
+    </a>
+    {% for s in statuses %}
+    <a class="chip{% if status == s %} on{% endif %}" href="{{ url_for('admin_orders', status=s) }}">
+      {{ s }} ({{ counts.get(s, 0) }})
+    </a>
+    {% endfor %}
+  </div>
+
+  {% if not orders %}
+  <p class="muted">Không có đơn hàng nào ở trạng thái này.</p>
+  {% else %}
+  <div class="table-wrap"><table class="cart-table">
+    <thead>
+      <tr><th>Mã đơn</th><th>Khách hàng</th><th>Thời gian</th><th class="right">Tổng tiền</th><th>Trạng thái</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for o in orders %}
+    <tr>
+      <td><a class="link" href="{{ url_for('admin_order_detail', order_id=o.id) }}">#{{ o.id }}</a></td>
+      <td><strong>{{ o.customer_name }}</strong><br><small class="muted">{{ o.phone }}</small></td>
+      <td>{{ o.created_at }}</td>
+      <td class="right">{{ o.total | vnd }}</td>
+      <td>
+        <form method="post" action="{{ url_for('admin_order_status', order_id=o.id) }}" class="status-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+          <select name="status" aria-label="Trạng thái đơn #{{ o.id }}" class="status-select">
+            {% for s in statuses %}
+            <option value="{{ s }}"{% if o.status == s %} selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn btn-sm">Lưu</button>
+        </form>
+      </td>
+      <td><a class="link" href="{{ url_for('admin_order_detail', order_id=o.id) }}">Xem</a></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+</section>
+{% endblock %}
